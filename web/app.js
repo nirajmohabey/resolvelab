@@ -1177,3 +1177,54 @@ $$("[data-example]").forEach(
     }),
 );
 bootstrapAuthentication();
+
+function startPortfolioDemoMetrics() {
+  const receiver = "https://portfolio-niraj-mohabeys-projects.vercel.app";
+  if (location.origin !== "https://resolvelab-blush.vercel.app" || navigator.doNotTrack === "1" ||
+      navigator.globalPrivacyControl) return;
+  let clientId;
+  try {
+    if (localStorage.getItem("portfolio.analytics.excluded") === "1") return;
+    clientId = localStorage.getItem("portfolio.demo.client");
+    if (!clientId || !/^[a-f0-9-]{36}$/.test(clientId)) {
+      clientId = crypto.randomUUID();
+      localStorage.setItem("portfolio.demo.client", clientId);
+    }
+  } catch { return; }
+
+  const frame = document.createElement("iframe");
+  frame.hidden = true;
+  frame.title = "Anonymous demo statistics";
+  frame.referrerPolicy = "no-referrer";
+  frame.src = receiver + "/demo-metrics.html";
+  const pending = [];
+  let ready = false;
+  function sendAction(action) {
+    frame.contentWindow?.postMessage({ channel: "portfolio-demo-v1", type: "action", action }, receiver);
+  }
+  frame.addEventListener("load", () => {
+    frame.contentWindow?.postMessage({
+      channel: "portfolio-demo-v1", type: "open", clientId,
+      fromPortfolio: document.referrer.startsWith(receiver + "/")
+    }, receiver);
+    ready = true;
+    pending.splice(0).forEach(sendAction);
+  }, { once: true });
+  function record(event) {
+    if (!(event.target instanceof Element)) return;
+    const control = event.target.closest("button, a");
+    if (!(control instanceof HTMLElement)) return;
+    const action = control.dataset.view;
+    if (!["inbox", "evaluation", "releases"].includes(action)) return;
+    if (ready) sendAction(action);
+    else if (pending.length < 20) pending.push(action);
+  }
+  document.addEventListener("click", record, true);
+  document.body.appendChild(frame);
+  return () => {
+    document.removeEventListener("click", record, true);
+    frame.remove();
+  };
+}
+
+startPortfolioDemoMetrics();
