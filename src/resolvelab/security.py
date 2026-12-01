@@ -72,6 +72,7 @@ def browser_policy(path):
     if configured["mode"]=="oidc" and configured["configured"]:
         origins={urlsplit(configured[key]).scheme+"://"+urlsplit(configured[key]).netloc for key in ("token_endpoint","jwks_uri")}
         connects+=" "+" ".join(sorted(origins))
-    return (f"default-src 'none'; script-src {scripts}; style-src {styles}; "
+    metrics_frame = "frame-src https://portfolio-niraj-mohabeys-projects.vercel.app/demo-metrics.html; " if path == "/" else ""
+    return (f"{metrics_frame}default-src 'none'; script-src {scripts}; style-src {styles}; "
             f"font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src {connects}; "
             "base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
