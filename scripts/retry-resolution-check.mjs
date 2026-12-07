@@ -75,7 +75,7 @@ try {
       await page.locator("#resolveCase").click(); await waitBody("temporarily unavailable");
       await page.screenshot({ path: path.join(output, "initial-503-failed-inbox.png"), fullPage: true });
       assert.match(await page.locator(`[data-case="${A}"] .case-bottom`).textContent(), /Failed/, "503 must refresh the inbox's persisted Failed state");
-      assert.match(await page.locator(".detail-subtitle").textContent(), /Version 7/);
+      assert.equal(await page.locator(".detail-subtitle").getByText("Case version 7", { exact: true }).count(), 1);
       assert.equal(await page.locator("#statTotal").textContent(), "2");
       assert(requests.filter(r => r.method === "GET" && r.pathname === "/v1/dashboard").length >= 2, "503 recovery must refresh dashboard counts");
       await requireRetry(page, "initial-503");
@@ -123,7 +123,7 @@ try {
         assert.equal(await page.locator("#resolveCase").isDisabled(), true, "Redraw must not enable duplicate retries");
         await release(pending);
         await waitBody("Order A-100 is pending");
-        assert.match(await page.locator(".detail-subtitle").textContent(), /Version 8/);
+        assert.equal(await page.locator(".detail-subtitle").getByText("Case version 8", { exact: true }).count(), 1);
         assert.equal(await page.locator("#resolveCase").count(), 0, "Successful resolution must not retain retry control");
         await page.locator('[data-tab="trace"]').click(); await waitBody("RETRY-COMPLETED");
         assert.match(await page.locator("#detailBody").textContent(), /ORIGINAL-FAILURE/);

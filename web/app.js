@@ -607,8 +607,11 @@ function renderDetail() {
   if (!c) return;
   const request = ++state.detailRenderRequest;
   const resolution = c.resolution;
+  const tabs = [["summary", "Resolution"], ["evidence", "Policy evidence"], ["trace", "Execution trace"]];
+  if (c.investigation_available) tabs.push(["investigation", "Order investigation"]);
+  if (!tabs.some(([tab]) => tab === state.tab)) state.tab = "summary";
   $("#detail").innerHTML =
-    `<div class="detail-head"><div class="detail-topline"><span class="case-id">CASE ${short(c.case_id)}</span>${badge(c.state)}</div><h2>${esc(c.message)}</h2><div class="detail-subtitle"><span>Customer ${esc(c.customer_subject)}</span><span>Order ${esc(c.order_ref || "not provided")}</span><span>Version ${c.version}</span></div></div><div class="detail-tabs" role="tablist" aria-label="Case details">${[["summary", "Resolution"], ["evidence", "Policy evidence"], ["trace", "Execution trace"]].map(([tab, label]) => `<button id="tab-${tab}" class="${state.tab === tab ? "active" : ""}" data-tab="${tab}" role="tab" aria-selected="${state.tab === tab}" aria-controls="detailBody" tabindex="${state.tab === tab ? 0 : -1}">${label}</button>`).join("")}</div><div class="detail-body" id="detailBody" role="tabpanel" aria-labelledby="tab-${state.tab}" tabindex="0"></div>`;
+    `<div class="detail-head"><div class="detail-topline"><span class="case-id">CASE ${short(c.case_id)}</span>${badge(c.state)}</div><h2>${esc(c.message)}</h2><div class="detail-subtitle"><span>Customer ${esc(c.customer_subject)}</span><span>Order ${esc(c.order_ref || "not provided")}</span><span>Case version ${c.version}</span></div></div><div class="detail-tabs" role="tablist" aria-label="Case details">${tabs.map(([tab, label]) => `<button id="tab-${tab}" class="${state.tab === tab ? "active" : ""}" data-tab="${tab}" role="tab" aria-selected="${state.tab === tab}" aria-controls="detailBody" tabindex="${state.tab === tab ? 0 : -1}">${label}</button>`).join("")}</div><div class="detail-body" id="detailBody" role="tabpanel" aria-labelledby="tab-${state.tab}" tabindex="0"></div>`;
   $$("[data-tab]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -616,11 +619,10 @@ function renderDetail() {
       }),
   );
   $(".detail-tabs").onkeydown = event => {
-    const tabs = ["summary", "evidence", "trace"];
-    const index = tabs.indexOf(state.tab);
-    const next = event.key === "ArrowRight" ? tabs[(index + 1) % tabs.length]
-      : event.key === "ArrowLeft" ? tabs[(index + tabs.length - 1) % tabs.length]
-      : event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[2] : null;
+    const index = tabs.findIndex(([tab]) => tab === state.tab);
+    const next = event.key === "ArrowRight" ? tabs[(index + 1) % tabs.length][0]
+      : event.key === "ArrowLeft" ? tabs[(index + tabs.length - 1) % tabs.length][0]
+      : event.key === "Home" ? tabs[0][0] : event.key === "End" ? tabs.at(-1)[0] : null;
     if (next) { event.preventDefault(); activateDetailTab(next); }
   };
   if (state.tab === "evidence") {
@@ -629,6 +631,10 @@ function renderDetail() {
   }
   if (state.tab === "trace") {
     loadTrace(c, request);
+    return;
+  }
+  if (state.tab === "investigation") {
+    renderInvestigation(c, request);
     return;
   }
   if (!resolution) {
@@ -835,6 +841,51 @@ async function approve(p) {
 }
 function currentDetail(c, tab, request = state.detailRenderRequest) {
   return request === state.detailRenderRequest && state.selected?.case_id === c.case_id && state.selected?.version === c.version && state.tab === tab ? $("#detailBody") : null;
+}
+function renderInvestigation(c, request) {
+  const panel = $("#detailBody");
+  panel.innerHTML = `<h3>Cancellation eligibility</h3><p class="muted">Check the current order and the policy behind its eligibility. An eligible cancellation still requires approval.</p>
+    <div id="investigationTurns"></div>
+    <button type="button" class="button secondary" id="askInvestigation">Can this order be cancelled?</button>
+    <p class="muted" role="status" id="investigationStatus"></p>`;
+  const turns = $("#investigationTurns");
+  const ask = $("#askInvestigation");
+  const status = $("#investigationStatus");
+  let continuation = null;
+  ask.onclick = async () => {
+    if (ask.getAttribute("aria-disabled") === "true") return;
+    const question = continuation ? "policy" : "eligibility";
+    const body = continuation ? {question, continuation} : {question};
+    ask.setAttribute("aria-disabled", "true");
+    if (question === "eligibility") turns.replaceChildren();
+    status.textContent = question === "policy" ? "Looking up the policy clause…" : "Checking the order…";
+    try {
+      const result = await api(`/v1/cases/${encodeURIComponent(c.case_id)}/investigation`, {method: "POST", body});
+      if (!currentDetail(c, "investigation", request)) return;
+      if (result.question !== question || result.order_ref !== c.order_ref || !["reference", "snowflake"].includes(result.mode)
+          || !result.answer || !result.as_of || !Number.isInteger(result.order_version) || !Array.isArray(result.citations)
+          || (question === "eligibility" && !result.continuation)) throw new Error("The investigation returned incomplete evidence. Check the order again.");
+      const heading = question === "policy" ? "Which policy clause applies?" : "Can this order be cancelled?";
+      turns.insertAdjacentHTML("beforeend", `<article class="evidence-card">
+        <h3>${heading}</h3><p>${esc(result.answer)}</p>
+        <p class="muted">${result.mode === "snowflake" ? "Current order (PostgreSQL)" : "Local reference"} · Order ${esc(result.order_ref)} · ${esc(result.order_status)} · v${esc(result.order_version)} · As of <time datetime="${esc(result.as_of)}">${esc(result.as_of)}</time></p>
+        ${question === "eligibility" && result.cancel_deadline ? `<p>Cancellation deadline · <time datetime="${esc(result.cancel_deadline)}">${esc(result.cancel_deadline)}</time></p>` : ""}
+        ${question === "policy" ? result.citations.map(item => `<blockquote><strong>${esc(item.title)} · ${esc(item.locator)}</strong><p>${esc(item.text)}</p></blockquote>`).join("") : ""}
+        ${result.agent_answer ? `<details><summary>Snowflake staging snapshot · ${esc(result.agent_as_of)}</summary><p>${esc(result.agent_answer)}</p></details>` : ""}
+      </article>`);
+      continuation = question === "eligibility" ? result.continuation : null;
+      ask.textContent = continuation ? "Which policy clause applies?" : "Check eligibility again";
+      status.textContent = question === "policy" ? "Policy evidence loaded." : "Eligibility check complete.";
+    } catch (error) {
+      if (error instanceof SessionChanged || !currentDetail(c, "investigation", request)) return;
+      continuation = null;
+      turns.replaceChildren();
+      ask.textContent = "Check eligibility again";
+      status.textContent = error.message;
+    } finally {
+      ask.removeAttribute("aria-disabled");
+    }
+  };
 }
 async function loadEvidence(c, request) {
   $("#detailBody").innerHTML =

@@ -226,9 +226,11 @@ def create_case(principal, body, key, request_id=None):
 
 
 def get_case(principal, case_id):
+    from .investigation import authorized_order
     with transaction(principal) as conn:
         p = assert_member(conn, principal, READ_ROLES)
         result = _case(conn, p, case_id)
+        result["investigation_available"] = authorized_order(conn, p, result) is not None
         release = _release(conn, p, result["release_id"])
         result["release"] = primitive({k: release[k] for k in ("release_id", "model_id", "model_version", "corpus_id", "corpus_version", "prompt_version", "tool_policy_version", "retrieval_mode", "retrieval_version")})
         result["proposals"] = rows(conn.execute(text("SELECT * FROM resolvelab.proposals WHERE tenant_id=:tenant AND case_id=:case ORDER BY created_at"), {**_base(p), "case": case_id}))
@@ -489,6 +491,14 @@ def _evidence_unchanged(conn, p, evidence, corpus_id):
     return True
 
 
+def cancellation_assessment(order, now):
+    if order["status"] != "pending":
+        return "order_not_eligible", "This order is not eligible for automated cancellation. Support review is required."
+    if now > order["cancel_deadline"]:
+        return "cancellation_deadline_passed", "The cancellation deadline has passed. Support review is required."
+    return "approval_required", f"Cancellation of {order['order_ref']} is eligible for review. An approver must approve the exact proposal before any order change."
+
+
 def _draft(record, release, route, evidence, order, now):
     intent = route["intent"]
     policy = _required_evidence(intent, evidence, release["corpus_id"])
@@ -511,12 +521,11 @@ def _draft(record, release, route, evidence, order, now):
         value.update(answer="The required published policy evidence is unavailable. Support review is required.", reason_code="missing_evidence")
     elif intent == "track_order":
         value.update(disposition="resolved_read_only", answer=order["tracking_summary"], reason_code="authorized_tracking")
-    elif order["status"] != "pending":
-        value.update(answer="This order is not eligible for automated cancellation. Support review is required.", reason_code="order_not_eligible")
-    elif now > order["cancel_deadline"]:
-        value.update(answer="The cancellation deadline has passed. Support review is required.", reason_code="cancellation_deadline_passed")
     else:
-        value.update(disposition="awaiting_approval", answer=f"Cancellation of {record['order_ref']} is eligible for review. An approver must approve the exact proposal before any order change.", reason_code="approval_required")
+        reason, answer = cancellation_assessment(order, now)
+        value.update(answer=answer, reason_code=reason)
+        if reason == "approval_required":
+            value["disposition"] = "awaiting_approval"
     return value
 
 

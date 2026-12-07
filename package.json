@@ -5,6 +5,7 @@
   "scripts": {
     "build:auth": "node scripts/build-auth.mjs",
     "test:browser": "node scripts/browser-check.mjs",
+    "test:investigation": "node scripts/case-investigation-check.mjs",
     "test:oidc": "node scripts/oidc-browser-check.mjs",
     "test:ui-races": "node scripts/ui-race-check.mjs",
     "test:action-races": "node scripts/action-race-check.mjs",
