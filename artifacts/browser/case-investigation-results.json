@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-07T04:06:57.456Z",
+  "read_only": true,
+  "backend_connected": false,
+  "initial_app_sha256": "3027835ca72500ced8de04a3263274ee747a9790b82a2511e1bb922187cb4f65",
+  "app_sha256": "3027835ca72500ced8de04a3263274ee747a9790b82a2511e1bb922187cb4f65",
+  "initial_source_hashes": {
+    "web/app.js": "3027835ca72500ced8de04a3263274ee747a9790b82a2511e1bb922187cb4f65",
+    "web/index.html": "d49875f2587d1b2b9b394f2dffa1f2386bee36726ccabb6efbf2147e01150020",
+    "web/app.css": "2e86f491106f12c998bd99a51e9aee99025f77f892e761d8dbf7c3efc05211f2",
+    "web/auth-client-src.js": "e25b23818e9254de40235d8480042f2623db7ebe0cad78efa82feb59f211fa3f",
+    "web/auth-client.js": "0fd2bd70474f524febdd52fc14a1bafc4e4e296e53334ad76f555d454ab628f2",
+    "package.json": "6336a8bcb14e5fe55816a3cb53c04b46c2ba630281aa90a12dc4031ae16ecf31",
+    "package-lock.json": "f796d0f9175407652eef14070ac0e8955c4c842630500f64bad14111864cc84b"
+  },
+  "source_hashes": {
+    "web/app.js": "3027835ca72500ced8de04a3263274ee747a9790b82a2511e1bb922187cb4f65",
+    "web/index.html": "d49875f2587d1b2b9b394f2dffa1f2386bee36726ccabb6efbf2147e01150020",
+    "web/app.css": "2e86f491106f12c998bd99a51e9aee99025f77f892e761d8dbf7c3efc05211f2",
+    "web/auth-client-src.js": "e25b23818e9254de40235d8480042f2623db7ebe0cad78efa82feb59f211fa3f",
+    "web/auth-client.js": "0fd2bd70474f524febdd52fc14a1bafc4e4e296e53334ad76f555d454ab628f2",
+    "package.json": "6336a8bcb14e5fe55816a3cb53c04b46c2ba630281aa90a12dc4031ae16ecf31",
+    "package-lock.json": "f796d0f9175407652eef14070ac0e8955c4c842630500f64bad14111864cc84b"
+  },
+  "source_stable": true,
+  "scope": "Actual workbench DOM and application module; all API responses intercepted; creation is persisted only in a mock Map; OIDC adapter is synthetic, not an IdP interoperability test",
+  "passed": 3,
+  "total": 3,
+  "failures": 0,
+  "results": [
+    {
+      "name": "two turns retain local facts, labeled Snowflake snapshot and citation",
+      "passed": true,
+      "authentication": "real fixture auth adapter",
+      "api_requests_intercepted": 7,
+      "page_errors": [],
+      "duration_ms": 950
+    },
+    {
+      "name": "stale follow-up clears the old decision and offers a fresh check",
+      "passed": true,
+      "authentication": "real fixture auth adapter",
+      "api_requests_intercepted": 8,
+      "page_errors": [],
+      "duration_ms": 933
+    },
+    {
+      "name": "a late investigation cannot appear on another case",
+      "passed": true,
+      "authentication": "real fixture auth adapter",
+      "api_requests_intercepted": 7,
+      "page_errors": [],
+      "duration_ms": 955
+    }
+  ]
+}

@@ -35,7 +35,13 @@ jobs:
         with: {python-version: "3.12.14"}
       - run: pip install uv==0.11.25
       - run: uv sync --frozen --group dev
+      - name: Check the Snowflake staging fixture without cloud credentials
+        run: |
+          .venv/bin/python infra/snowflake/stage.py check
+          .venv/bin/python -m unittest discover -s infra/snowflake -p 'test_*.py'
       - run: .venv/bin/python scripts/container_setup.py
+      - name: Replay the staging fixture twice against seeded PostgreSQL
+        run: .venv/bin/python infra/snowflake/replay.py
       - run: .venv/bin/python scripts/run_tests.py -q --junitxml=artifacts/checks/pytest.xml
       - run: .venv/bin/python scripts/evaluate.py --output artifacts/ci-evaluation
       - run: node --check web/app.js
@@ -66,6 +72,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chrome
       - run: docker compose --env-file .env.docker exec -T api python scripts/populate_demo.py
+      - name: Verify A-100 investigation through the containerized case screen
+        run: npm run test:investigation -- --live
+      - run: npm run test:investigation
       - run: npm run test:browser
       - run: npm run test:oidc
       - run: npm run test:ui-races

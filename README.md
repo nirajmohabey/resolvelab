@@ -35,6 +35,25 @@ For a case awaiting information, attach an order reference to the same case, the
 
 These signed local fixture identities are disabled outside `APP_ENV=local`. The hosted app uses Neon Auth and registered server-side memberships. See [production setup](docs/PRODUCTION.md).
 
+## Investigate the A-100 cancellation
+
+In the seeded local workbench, select **Alpha · Operator** and open the pending A-100 cancellation. Select **Order investigation**, then **Can this order be cancelled?** and **Which policy clause applies?** At the fixture clock, version 1 is pending and inside the cancellation window. The follow-up shows the published policy text. The case still needs an approver to execute the cancellation.
+
+The default **Local reference** mode reads the case, order and release-pinned policy from PostgreSQL. It works without a Snowflake account. The two questions use a signed continuation tied to the operator, case and order revision. Start a new investigation if the evidence changes.
+
+The optional Snowflake mode uses Cortex Analyst for order facts and Cortex Search for policy passages. Its staging dataset contains the A-100 snapshot and two published passages. See the [staging setup and verification guide](infra/snowflake/README.md) for provisioning, credentials, comparison checks and teardown.
+
+With the seeded local API running and Google Chrome installed, run these from the repository root:
+
+```powershell
+npm ci
+npm run test:investigation -- --live
+.venv\Scripts\python.exe infra/snowflake/stage.py check
+.venv\Scripts\python.exe infra/snowflake/replay.py
+```
+
+The browser check opens the real case and sends both questions. The replay checks the two staging loads against the original PostgreSQL fixture. Run both before approving A-100 in that database.
+
 ## Reproduce checks and model results
 
 ```powershell

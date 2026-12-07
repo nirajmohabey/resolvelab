@@ -40,6 +40,11 @@ class ResolveRequest(StrictModel):
     expected_case_version: int = Field(ge=1, le=2147483647, strict=True)
 
 
+class InvestigationRequest(StrictModel):
+    question: Literal["eligibility", "policy"]
+    continuation: str | None = Field(default=None, min_length=1, max_length=2048)
+
+
 class ApproveRequest(ResolveRequest):
     proposal_sha256: str = Field(pattern="^[a-f0-9]{64}$")
     expected_order_version: int = Field(ge=1, le=2147483647, strict=True)

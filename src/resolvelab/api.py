@@ -23,7 +23,7 @@ from .config import allowed_hosts, allowed_origins, deployment_tenants, environm
 from .security import actor_budget, browser_policy, consume_budget, strict_request_json
 from .auth import Principal, authenticate, demo_enabled, fixture_principal, issue_token
 from .db import ROOT, engine, transaction
-from .schemas import ApproveRequest, CaseContextRequest, CreateCase, DemoLogin, DomainError, EvaluationRequest, RejectProposalRequest, ResolveRequest
+from .schemas import ApproveRequest, CaseContextRequest, CreateCase, DemoLogin, DomainError, EvaluationRequest, InvestigationRequest, RejectProposalRequest, ResolveRequest
 
 logger = logging.getLogger("resolvelab.http")
 bearer = HTTPBearer(auto_error=False)
@@ -292,6 +292,12 @@ def evidence(case_id: UUID, limit: int = Query(default=4, ge=1, le=10), p=Depend
 @app.get("/v1/cases/{case_id}/trace")
 def trace(case_id: UUID, p=Depends(identity)):
     return service.get_trace(p, str(case_id))
+
+
+@app.post("/v1/cases/{case_id}/investigation")
+def investigate(case_id: UUID, body: InvestigationRequest, p=Depends(identity)):
+    from .investigation import investigate_case
+    return investigate_case(p, str(case_id), body)
 
 
 @app.post("/v1/proposals/{proposal_id}/approve")
