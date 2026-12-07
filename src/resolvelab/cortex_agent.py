@@ -1,11 +1,18 @@
 """Read-only, two-turn client for the reviewed A-100 Snowflake staging agent."""
+import base64
+import hashlib
 import json
 import os
 import re
+import time
 from functools import lru_cache
 from pathlib import Path
 
 import httpx
+import jwt
+from cryptography.exceptions import UnsupportedAlgorithm
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 
 from .schemas import DomainError
 
@@ -99,18 +106,47 @@ def _answer(result, question):
             "for review and required an approver.")
 
 
+def authorization_headers() -> dict[str, str]:
+    token = os.environ.get("RESOLVELAB_SNOWFLAKE_PAT")
+    key_file = os.environ.get("RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_FILE")
+    if bool(token) == bool(key_file):
+        raise DomainError(503, "cortex_not_configured", "Configure one Snowflake reader authentication method.")
+    token_type = "PROGRAMMATIC_ACCESS_TOKEN"
+    if key_file:
+        try:
+            account = os.environ["RESOLVELAB_SNOWFLAKE_ACCOUNT"].upper().replace(".", "-")
+            user = os.environ["RESOLVELAB_SNOWFLAKE_USER"].upper()
+            if not account or not user:
+                raise ValueError("Missing reader identity")
+            passphrase = os.environ.get("RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_PASSPHRASE")
+            key = serialization.load_pem_private_key(
+                Path(key_file).read_bytes(), passphrase.encode() if passphrase else None,
+            )
+            if not isinstance(key, RSAPrivateKey) or key.key_size < 2048:
+                raise ValueError("Expected an RSA private key of at least 2048 bits")
+            public_der = key.public_key().public_bytes(
+                serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+            fingerprint = base64.b64encode(hashlib.sha256(public_der).digest()).decode("ascii")
+            subject = f"{account}.{user}"
+            issued = int(time.time())
+            token = jwt.encode({"iss": f"{subject}.SHA256:{fingerprint}", "sub": subject,
+                                "iat": issued, "exp": issued + 300}, key, algorithm="RS256")
+            token_type = "KEYPAIR_JWT"
+        except (KeyError, OSError, TypeError, ValueError, UnsupportedAlgorithm, jwt.PyJWTError):
+            raise DomainError(503, "cortex_not_configured", "The Snowflake reader key-pair configuration is invalid.") from None
+    return {"Authorization": f"Bearer {token}", "X-Snowflake-Authorization-Token-Type": token_type}
+
+
 def run_turn(question, thread=None):
     host = os.environ.get("RESOLVELAB_SNOWFLAKE_HOST", "").lower()
-    token = os.environ.get("RESOLVELAB_SNOWFLAKE_PAT", "")
-    if not re.fullmatch(r"(?:[a-z0-9][a-z0-9-]*\.)+snowflakecomputing\.com", host) or not token:
+    if not re.fullmatch(r"(?:[a-z0-9][a-z0-9-]*\.)+snowflakecomputing\.com", host):
         raise DomainError(503, "cortex_not_configured", "The Snowflake staging connection is not configured.")
     prompt = QUESTIONS[question]
     try:
+        headers = {"Accept": "application/json", "X-Snowflake-Role": "RESOLVELAB_A100_READER", **authorization_headers()}
         with httpx.Client(base_url=f"https://{host}", timeout=httpx.Timeout(75, connect=5),
-                          follow_redirects=False, headers={
-                              "Authorization": f"Bearer {token}", "Accept": "application/json",
-                              "X-Snowflake-Authorization-Token-Type": "PROGRAMMATIC_ACCESS_TOKEN",
-                          }) as client:
+                          follow_redirects=False, headers=headers) as client:
             if thread is None:
                 created = _post(client, "/api/v2/cortex/threads", {"origin_application": "ResolveLab"})
                 thread_id, parent_id = _positive_id(created.get("thread_id")), 0

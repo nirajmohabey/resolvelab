@@ -1,9 +1,14 @@
 """The staging assistant is read-only, case-scoped and explicitly identified."""
+import base64
+import hashlib
 import json
 from uuid import uuid4
 
 import httpx
+import jwt
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 
 from resolvelab import cortex_agent, service
 from resolvelab.evaluate import approval_body, auth_headers, mutate, rows
@@ -11,6 +16,9 @@ from resolvelab.evaluate import approval_body, auth_headers, mutate, rows
 
 @pytest.fixture(autouse=True)
 def investigation_settings(monkeypatch):
+    monkeypatch.delenv("RESOLVELAB_SNOWFLAKE_PAT", raising=False)
+    monkeypatch.delenv("RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_FILE", raising=False)
+    monkeypatch.delenv("RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_PASSPHRASE", raising=False)
     monkeypatch.setenv("RESOLVELAB_INVESTIGATION_MODE", "reference")
     monkeypatch.setenv("RESOLVELAB_INVESTIGATION_SIGNING_KEY", "disposable-cortex-continuation-key-for-tests")
     monkeypatch.setenv("FIXTURE_CLOCK", "2026-11-23T12:00:00Z")
@@ -129,6 +137,45 @@ def test_managed_conversation_uses_server_bound_thread_and_rechecks_ownership(cl
     assert not rows(actor, "SELECT * FROM resolvelab.actions")
 
 
+@pytest.mark.parametrize("encrypted", [False, True])
+def test_reader_jwt_for_snowflake(monkeypatch, tmp_path, encrypted):
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    key_path = tmp_path / "temporary.p8"
+    encryption = serialization.NoEncryption()
+    if encrypted:
+        monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_PASSPHRASE", "fixture-passphrase")
+        encryption = serialization.BestAvailableEncryption(b"fixture-passphrase")
+    key_path.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, encryption))
+    monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_FILE", str(key_path))
+    monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_ACCOUNT", "mockorg.mockaccount")
+    monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_USER", "fixture_reader")
+
+    headers = cortex_agent.authorization_headers()
+    assert headers["X-Snowflake-Authorization-Token-Type"] == "KEYPAIR_JWT"
+    public = key.public_key()
+    public_bytes = public.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    fingerprint = base64.b64encode(hashlib.sha256(public_bytes).digest()).decode("ascii")
+    claims = jwt.decode(headers["Authorization"].removeprefix("Bearer "), public, algorithms=["RS256"])
+    assert claims["sub"] == "MOCKORG-MOCKACCOUNT.FIXTURE_READER"
+    assert claims["iss"] == f"{claims['sub']}.SHA256:{fingerprint}"
+    assert claims["exp"] - claims["iat"] == 300
+    monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_PAT", "conflicting-token")
+    with pytest.raises(service.DomainError, match="one Snowflake reader"):
+        cortex_agent.authorization_headers()
+
+
+def test_invalid_reader_key_is_reported_without_secret_or_local_path(monkeypatch, tmp_path):
+    key_path = tmp_path / "secret-reader-location.p8"
+    key_path.write_text("invalid private test material")
+    monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_FILE", str(key_path))
+    monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_ACCOUNT", "fixture")
+    monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_USER", "reader")
+    with pytest.raises(service.DomainError) as error:
+        cortex_agent.authorization_headers()
+    assert error.value.code == "cortex_not_configured"
+    assert "secret-reader-location" not in str(error.value) and "test material" not in str(error.value)
+
+
 def test_provider_protocol_with_mock_transport_and_sanitized_failure(monkeypatch):
     monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_HOST", "demo.snowflakecomputing.com")
     monkeypatch.setenv("RESOLVELAB_SNOWFLAKE_PAT", "mock-pat")
@@ -149,6 +196,9 @@ def test_provider_protocol_with_mock_transport_and_sanitized_failure(monkeypatch
               "content": blocks(eligibility)}
     unavailable = False
     def endpoint(request):
+        assert request.headers["Authorization"] == "Bearer mock-pat"
+        assert request.headers["X-Snowflake-Authorization-Token-Type"] == "PROGRAMMATIC_ACCESS_TOKEN"
+        assert request.headers["X-Snowflake-Role"] == "RESOLVELAB_A100_READER"
         payload = json.loads(request.content)
         seen.append((request.url.path, payload))
         if request.url.path.endswith("/threads"):

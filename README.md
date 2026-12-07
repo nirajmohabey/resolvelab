@@ -41,7 +41,7 @@ In the seeded local workbench, select **Alpha · Operator** and open the pending
 
 The default **Local reference** mode reads the case, order and release-pinned policy from PostgreSQL. It works without a Snowflake account. The two questions use a signed continuation tied to the operator, case and order revision. Start a new investigation if the evidence changes.
 
-The optional Snowflake mode uses Cortex Analyst for order facts and Cortex Search for policy passages. Its staging dataset contains the A-100 snapshot and two published passages. See the [staging setup and verification guide](infra/snowflake/README.md) for provisioning, credentials, comparison checks and teardown.
+The portfolio demo runs entirely on local PostgreSQL and continues working after a Snowflake trial expires. A separate identity check can authenticate the dedicated Snowflake reader without selecting a warehouse. The repository also contains an optional managed Cortex design for a funded account. See the [Snowflake connection guide](infra/snowflake/README.md).
 
 With the seeded local API running and Google Chrome installed, run these from the repository root:
 

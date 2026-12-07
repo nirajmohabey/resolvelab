@@ -23,9 +23,17 @@ The replay reads A-100 and the support-visible, published PostgreSQL passages un
 
 The unit tests exercise the release check against synthetic provider responses, including a wrong deadline, missing tool calls, a mismatched thread and an answer unsupported by retrieved text. Snowflake must execute the semantic view, Search service and managed agent before a hosted run can be claimed.
 
-## Optional staging deployment
+## Verify a reader connection without warehouse compute
 
-Use a dedicated Snowflake sandbox in a region with Cortex Agents, Cortex Analyst and Cortex Search available. Setup creates billable resources. The repository's ordinary acceptance workflow uses local PostgreSQL. Only the manual staging workflow calls Snowflake. [Cortex Agents setup and privileges](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-setup)
+Keep `RESOLVELAB_INVESTIGATION_MODE=reference` for the local portfolio. The browser and CI exercise both case turns without calling Snowflake. A separate connection check signs in as `RESOLVELAB_A100_APP` and verifies its default role `RESOLVELAB_A100_READER`, organization and account using Snowflake context functions. It sends no warehouse name and reads no tables. A reader configured for this purpose needs no warehouse grant or default warehouse.
+
+For key-pair authentication, register the RSA public key on the service user. Set `RESOLVELAB_SNOWFLAKE_ACCOUNT` to the organization-account identifier, `RESOLVELAB_SNOWFLAKE_HOST` to its matching bare hostname, `RESOLVELAB_SNOWFLAKE_USER` to the dedicated username, and `RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_FILE` to the private PEM path. Keep the private key in a user-restricted directory outside source control. An encrypted key can use `RESOLVELAB_SNOWFLAKE_PRIVATE_KEY_PASSPHRASE`. Run `python scripts/check_snowflake_identity.py` in the project environment. The printed statement ID can be verified in Snowsight Query History.
+
+The optional manual GitHub workflow **Snowflake reader identity** can run the same check using an existing reader PAT in the `snowflake-staging` environment. The local demo and ordinary acceptance checks require no GitHub or Snowflake credentials.
+
+## Optional billable staging deployment
+
+This design is outside the card-free portfolio setup. It creates billable resources in a dedicated account where Cortex Agents, Cortex Analyst and Cortex Search are enabled. Self-service trials disable AI by default and expire when the time or credit limit is reached. [Trial account terms and limitations](https://docs.snowflake.com/en/user-guide/admin-trial-account) · [Cortex Agents setup](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-setup)
 
 1. An account administrator prepares the dedicated objects below once. Use fresh names as written. `RESOLVELAB_STAGE.A100` must be unused. Create a separate deployment identity and a service user whose only assigned role and default role are `RESOLVELAB_A100_READER`. Check the service user's effective privileges, including inherited `PUBLIC` and future grants. Scope its PAT to the reader role and follow the account's network and token policies. The application and CI receive only the reader credential.
 
@@ -74,7 +82,7 @@ python infra/snowflake/stage.py live --connection resolvelab_reader
 
 The live check reads the reference row first. It sends the two prompts using Snowflake's SQL agent API, linking the follow-up to the first assistant message. It requires successful tool results, exact order facts, affirmative proposal eligibility, human approval and both policy quotes and passage IDs in the second answer and its retrieval evidence. A missing result, warning or mismatch yields a nonzero exit. Successful JSON includes both run IDs, tool names and elapsed time. The separate case API uses the REST agent endpoint with the same restricted reader and a case-specific continuation. [Snowflake SQL agent interface](https://docs.snowflake.com/en/sql-reference/functions/data_agent_run-snowflake-cortex)
 
-To run the manual GitHub workflow, configure the `snowflake-staging` environment with variables `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_HOST` (the bare official account hostname) and secret `SNOWFLAKE_PAT` (restricted to the reader role), then dispatch **Snowflake staging investigation** on `main`. The workflow runs four billable turns, two through SQL and two through the application REST adapter using `scripts/check_investigation_rest.py`. Configure environment reviewers and branch protection in GitHub to require approval for credentialed runs. CI needs only the reader identity.
+The managed SQL and REST tests are standalone commands for separately funded deployments. The manual GitHub workflow runs the identity check only. Its optional environment uses variables `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_HOST` and the reader-scoped secret `SNOWFLAKE_PAT`.
 
 To use the managed agent from the case screen, set `RESOLVELAB_INVESTIGATION_MODE=snowflake` on the API. Give that process the bare account hostname in `RESOLVELAB_SNOWFLAKE_HOST`, the reader token in `RESOLVELAB_SNOWFLAKE_PAT`, and an independently generated random secret of at least 32 characters in `RESOLVELAB_INVESTIGATION_SIGNING_KEY`. The Compose environment file is shared by other services. Use an API-specific secret or environment override. Run the demo with the seeded A-100 and its fixture clock. A real-time order beyond its deadline will be ineligible for this snapshot comparison.
 

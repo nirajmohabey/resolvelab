@@ -1,64 +1,25 @@
-name: Snowflake staging investigation
+name: Snowflake reader identity
 on: workflow_dispatch
 permissions:
   contents: read
 
 jobs:
-  compare:
+  identity:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: snowflake-staging
-    timeout-minutes: 10
-    concurrency: resolvelab-snowflake-staging
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with: {python-version: "3.12.14"}
-      - run: python -m pip install snowflake-cli==3.34.0 uv==0.11.25
+      - run: python -m pip install uv==0.11.25
       - run: uv sync --frozen --no-dev
-      - run: python infra/snowflake/stage.py check
-      - name: Compare warehouse facts and both Cortex turns
+      - name: Verify identity without selecting a warehouse
         env:
-          STAGE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
-          STAGE_USER: ${{ vars.SNOWFLAKE_USER }}
-          STAGE_PAT: ${{ secrets.SNOWFLAKE_PAT }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          : "${STAGE_ACCOUNT:?Set SNOWFLAKE_ACCOUNT in the staging environment}"
-          : "${STAGE_USER:?Set SNOWFLAKE_USER in the staging environment}"
-          : "${STAGE_PAT:?Set SNOWFLAKE_PAT in the staging environment}"
-          umask 077
-          export SNOWFLAKE_HOME
-          SNOWFLAKE_HOME="$(mktemp -d "$RUNNER_TEMP/resolve-snow.XXXXXX")"
-          trap 'rm -f "$SNOWFLAKE_HOME/reader.pat" "$SNOWFLAKE_HOME/config.toml"' EXIT
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-          home = Path(os.environ["SNOWFLAKE_HOME"])
-          token = home / "reader.pat"
-          token.write_text(os.environ["STAGE_PAT"], encoding="utf-8")
-          profile = {"account": os.environ["STAGE_ACCOUNT"], "user": os.environ["STAGE_USER"],
-                     "authenticator": "PROGRAMMATIC_ACCESS_TOKEN", "token_file_path": str(token)}
-          lines = ["[connections.resolvelab_reader]", *(f"{key} = {json.dumps(value)}" for key, value in profile.items())]
-          (home / "config.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
-          PY
-          unset STAGE_PAT
-          python infra/snowflake/stage.py live --connection resolvelab_reader | tee snowflake-stage.json
-      - name: Verify the application adapter over the Cortex REST API
-        shell: bash
-        env:
+          RESOLVELAB_SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
           RESOLVELAB_SNOWFLAKE_HOST: ${{ vars.SNOWFLAKE_HOST }}
+          RESOLVELAB_SNOWFLAKE_USER: RESOLVELAB_A100_APP
           RESOLVELAB_SNOWFLAKE_PAT: ${{ secrets.SNOWFLAKE_PAT }}
-        run: |
-          set -euo pipefail
-          .venv/bin/python scripts/check_investigation_rest.py | tee snowflake-rest.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: snowflake-stage-evidence
-          path: |
-            snowflake-stage.json
-            snowflake-rest.json
-          retention-days: 7
+        run: .venv/bin/python scripts/check_snowflake_identity.py
