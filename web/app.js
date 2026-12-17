@@ -1227,15 +1227,22 @@ $$("[data-example]").forEach(
       $("#orderRef").value = b.dataset.example === "handoff" ? "" : ref;
     }),
 );
+// Authentication callbacks can replace the URL before the frame is created.
+const excludedByPortfolio = location.hash === "#analytics-excluded";
 bootstrapAuthentication();
 
 function startPortfolioDemoMetrics() {
   const receiver = "https://portfolio-niraj-mohabeys-projects.vercel.app";
-  if (location.origin !== "https://resolvelab-blush.vercel.app" || navigator.doNotTrack === "1" ||
+  if (location.origin !== "https://resolvelab-blush.vercel.app" || location.pathname !== "/" || navigator.doNotTrack === "1" ||
       navigator.globalPrivacyControl) return;
   let clientId;
   try {
-    if (localStorage.getItem("portfolio.analytics.excluded") === "1") return;
+    const excluded = "portfolio.analytics.excluded";
+    if (excludedByPortfolio) {
+      sessionStorage.setItem(excluded, "1");
+      return;
+    }
+    if (sessionStorage.getItem(excluded) === "1" || localStorage.getItem(excluded) === "1") return;
     clientId = localStorage.getItem("portfolio.demo.client");
     if (!clientId || !/^[a-f0-9-]{36}$/.test(clientId)) {
       clientId = crypto.randomUUID();
@@ -1244,7 +1251,11 @@ function startPortfolioDemoMetrics() {
   } catch { return; }
 
   const frame = document.createElement("iframe");
-  frame.hidden = true;
+  // A zero-height frame triggers GA scroll events as soon as it loads.
+  frame.width = frame.height = "1";
+  frame.style.cssText = "position:fixed;top:0;left:0;border:0;visibility:hidden;pointer-events:none";
+  frame.tabIndex = -1;
+  frame.ariaHidden = "true";
   frame.title = "Anonymous demo statistics";
   frame.referrerPolicy = "no-referrer";
   frame.src = receiver + "/demo-metrics.html";
@@ -1255,7 +1266,7 @@ function startPortfolioDemoMetrics() {
   }
   frame.addEventListener("load", () => {
     frame.contentWindow?.postMessage({
-      channel: "portfolio-demo-v1", type: "open", clientId,
+      channel: "portfolio-demo-v1", type: "open", path: "/", clientId,
       fromPortfolio: document.referrer.startsWith(receiver + "/")
     }, receiver);
     ready = true;
@@ -1265,8 +1276,9 @@ function startPortfolioDemoMetrics() {
     if (!(event.target instanceof Element)) return;
     const control = event.target.closest("button, a");
     if (!(control instanceof HTMLElement)) return;
-    const action = control.dataset.view;
-    if (!["inbox", "evaluation", "releases"].includes(action)) return;
+    const action = control.matches('a[href="/static/reports/workflow-evaluation.html"]')
+      ? "open_report" : control.dataset.view;
+    if (!["inbox", "evaluation", "releases", "open_report"].includes(action)) return;
     if (ready) sendAction(action);
     else if (pending.length < 20) pending.push(action);
   }
