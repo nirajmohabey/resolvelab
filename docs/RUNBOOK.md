@@ -1,5 +1,7 @@
 # Operations and local reproduction
 
+> **Production deployment paused.** Vercel still builds previews. Before re-enabling deployment, apply migration 0008 and its runtime grants, provision READINESS_SECRET and verify provider budgets and the authenticated readiness check. Once the checks pass, remove the `git.deploymentEnabled` rule for `main` in `vercel.json` in a reviewed release PR. The merge will resume automatic production builds. Manual deployments require the same checks.
+
 ## Current hosted deployment: v0.3.0
 
 The [live app](https://resolvelab-blush.vercel.app) runs on Vercel with Neon PostgreSQL and Neon Managed Better Auth. It uses production authentication, restricted database roles and an isolated evaluation database. The retailer and business data remain synthetic. [PRODUCTION.md](PRODUCTION.md) is the current deployment/configuration reference; [the v0.2.1 review](REVIEW-2026-11-23.md) and its local recording retain their original historical scope.
