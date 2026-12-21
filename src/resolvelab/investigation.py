@@ -9,7 +9,7 @@ from . import cortex_agent, service
 from .auth import assert_member, demo_enabled
 from .db import primitive, rows, transaction
 from .schemas import DomainError
-from .security import consume_budget
+from .security import consume_budget, provider_turn
 
 
 def _signing_key():
@@ -99,7 +99,9 @@ def investigate_case(principal, case_id, body):
                 or datetime.fromisoformat(snapshot["cancel_deadline"]) != datetime.fromisoformat(fixture_order["cancel_deadline"])):
             raise DomainError(409, "stale_warehouse_fixture", "Current evidence differs from the staged Snowflake snapshot. Use the case's current evidence.")
         consume_budget(f"cortex-investigation:{principal.tenant_id}:{principal.actor_id}", 6)
-        agent_answer, thread = cortex_agent.run_turn(body.question, thread)
+        operation = service.fingerprint([context, body.question])
+        with provider_turn(principal, "snowflake", operation):
+            agent_answer, thread = cortex_agent.run_turn(body.question, thread)
         snapshot, checked_binding, now = _snapshot(principal, case_id)
         if binding != checked_binding:
             raise _stale()

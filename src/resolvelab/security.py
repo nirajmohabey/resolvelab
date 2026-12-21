@@ -1,11 +1,13 @@
 """Shared request budgets and browser policy without trusting forwarded clients."""
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
+from uuid import uuid4
 
 from sqlalchemy import text
 
-from .db import engine
+from .db import engine, transaction
 from .schemas import DomainError
 
 
@@ -57,6 +59,36 @@ def consume_budget(scope, quota, window=60):
 
 def actor_budget(principal):
     consume_budget(f"actor:{principal.tenant_id}:{principal.actor_id}", os.environ.get("ACTOR_REQUESTS_PER_MINUTE", "300"))
+
+
+@contextmanager
+def provider_turn(principal, provider, operation):
+    """Reserve the operator's worst-case turn cost before leaving the database."""
+    try:
+        limits = {
+            "cents": int(os.environ[f"{provider.upper()}_TURN_CENTS"]),
+            "tokens": int(os.environ[f"{provider.upper()}_TURN_TOKENS"]),
+            "max_cents": int(os.environ["PROVIDER_DAILY_CENTS"]),
+            "max_tokens": int(os.environ["PROVIDER_DAILY_TOKENS"]),
+        }
+        if not all(1 <= value <= 2_000_000_000 for value in limits.values()):
+            raise ValueError
+    except (KeyError, ValueError):
+        raise DomainError(503, "provider_budget_missing", "Configure the provider usage limits first.") from None
+    call_id = uuid4()
+    with transaction(principal) as conn:
+        admitted = conn.execute(text("""SELECT resolvelab.reserve_turn(
+            :id,:provider,:operation,:cents,:tokens,:max_cents,:max_tokens)"""),
+            {"id": call_id, "provider": provider, "operation": operation, **limits}).scalar_one()
+    if not admitted:
+        raise DomainError(429, "provider_capacity", "Provider capacity is unavailable. Retry later.", True)
+    success = False
+    try:
+        yield
+        success = True
+    finally:
+        with transaction(principal) as conn:
+            conn.execute(text("SELECT resolvelab.finish_turn(:id,:success)"), {"id": call_id, "success": success})
 
 
 def browser_policy(path):

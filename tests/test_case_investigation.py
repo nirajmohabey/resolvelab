@@ -118,6 +118,10 @@ def test_eligibility_deadline_and_policy_revision(client, actor, monkeypatch):
 def test_managed_conversation_uses_server_bound_thread_and_rechecks_ownership(client, actor, monkeypatch):
     path = case_path(actor)
     monkeypatch.setenv("RESOLVELAB_INVESTIGATION_MODE", "snowflake")
+    monkeypatch.setenv("SNOWFLAKE_TURN_CENTS", "1")
+    monkeypatch.setenv("SNOWFLAKE_TURN_TOKENS", "1000")
+    monkeypatch.setenv("PROVIDER_DAILY_CENTS", "100")
+    monkeypatch.setenv("PROVIDER_DAILY_TOKENS", "100000")
     calls = []
     def answer(question, thread):
         calls.append((question, thread))

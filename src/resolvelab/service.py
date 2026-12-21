@@ -14,8 +14,10 @@ from pydantic import ValidationError
 from sqlalchemy import text
 
 from .auth import assert_member
+from .config import environment
 from .db import primitive, rows, transaction
 from .schemas import ApproveRequest, CaseContextRequest, CreateCase, DomainError, Draft, RejectProposalRequest, ResolveRequest
+from .security import provider_turn
 
 WRITE_ROLES = {"operator", "approver", "admin"}
 READ_ROLES = WRITE_ROLES | {"evaluator"}
@@ -201,6 +203,32 @@ def _trace(conn, p, case_id, request_id, stage, outcome="ok", details=None, dura
                   "basis": "offline adapter: no paid provider call" if cost == 0 else None})
 
 
+def _admit_case(conn, p, body):
+    # Serialize the capacity check and insert across serving instances. Replayed
+    # requests return before this point, and a rollback consumes no capacity.
+    conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended('case-intake', 0))"))
+    usage = _query_one(conn, """
+        WITH retained AS (
+            SELECT created_by = :actor AS mine, created_at,
+                   octet_length(message) + coalesce(octet_length(order_ref), 0) AS bytes
+            FROM resolvelab.cases WHERE tenant_id=:tenant LIMIT 2000
+        ), recent AS (
+            SELECT * FROM retained WHERE created_at >= statement_timestamp() - interval '24 hours'
+        )
+        SELECT (SELECT count(*) FROM retained) AS retained,
+               pg_database_size(current_database()) AS db_bytes,
+               count(*) AS tenant_total, count(*) FILTER (WHERE mine) AS actor_total,
+               count(*) FILTER (WHERE mine AND created_at >= statement_timestamp() - interval '1 minute') AS burst,
+               coalesce(sum(bytes),0) AS tenant_bytes, coalesce(sum(bytes) FILTER (WHERE mine),0) AS actor_bytes
+        FROM recent""", _base(p))
+    if usage["retained"] >= 2000 or usage["db_bytes"] >= int(os.getenv("CASE_DB_LIMIT_MIB", "350")) * 1024**2:
+        raise DomainError(503, "case_capacity", "New cases are paused until storage capacity is reviewed.")
+    size = len(body["message"].encode()) + len((body["order_ref"] or "").encode())
+    if (usage["burst"] >= 5 or usage["actor_total"] >= 50 or usage["tenant_total"] >= 200
+            or usage["actor_bytes"] + size > 256 * 1024 or usage["tenant_bytes"] + size > 1024**2):
+        raise DomainError(429, "case_budget", "The case intake budget is exhausted. Please retry later.", True)
+
+
 def create_case(principal, body, key, request_id=None):
     body = CreateCase.model_validate(body).model_dump()
     if not body["message"].strip():
@@ -215,6 +243,8 @@ def create_case(principal, body, key, request_id=None):
         active = _query_one(conn, "SELECT release_id FROM resolvelab.active_releases WHERE tenant_id=:tenant", _base(p))
         if not active:
             raise DomainError(503, "release_unavailable", "There is no active evaluated release.", True)
+        if environment() != "local":
+            _admit_case(conn, p, body)
         result = _query_one(conn, """INSERT INTO resolvelab.cases
             (tenant_id,release_id,created_by,customer_subject,message,order_ref)
             VALUES(:tenant,:release,:actor,:customer,:message,:order_ref) RETURNING *""",
@@ -602,9 +632,15 @@ def resolve_case(principal, case_id, body, key, request_id=None, faults=None):
         if faults.get("generation") == "provider_timeout":
             raise TimeoutError("deterministic timeout adapter")
         from .generation import generate
-        generated = generate({"draft": allowed, "intent": route["intent"], "message": record["message"],
-                              "order": primitive(order) if order and order["customer_subject"] == record["customer_subject"] else None,
-                              "evidence": evidence, "release": primitive(release)})
+        context = {"draft": allowed, "intent": route["intent"], "message": record["message"],
+                   "order": primitive(order) if order and order["customer_subject"] == record["customer_subject"] else None,
+                   "evidence": evidence, "release": primitive(release)}
+        if os.environ.get("GENERATION_ADAPTER") == "openai":
+            operation = fingerprint([p.tenant_id, record["case_id"], record["version"]])
+            with provider_turn(p, "openai", operation):
+                generated = generate(context)
+        else:
+            generated = generate(context)
         if faults.get("generation") in {"invalid_json", "schema_invalid"}:
             generated = {"invalid": True}
         elif faults.get("generation") == "unknown_tool":
@@ -617,6 +653,9 @@ def resolve_case(principal, case_id, body, key, request_id=None, faults=None):
         if invalid:
             allowed.update(disposition="escalated", answer="The generated draft failed validation. Support review is required.", proposal=None, reason_code=invalid)
         traces.append(("validate", "denied" if invalid else "ok", {"reason_code": invalid or "bounded_response_valid", "citations_checked": len(allowed["citations"]), "tool_allowlist": ["cancel_order"]}, None, None))
+    except DomainError:
+        # Capacity denials must leave this case version untouched for a retry.
+        raise
     except (TimeoutError, ConnectionError) as exc:
         allowed.update(disposition="failed", answer="The response provider is temporarily unavailable. This case has been saved for retry.", proposal=None, reason_code="provider_unavailable")
         traces.append(("generate", "error", {"reason_code": "provider_unavailable", "exception_type": type(exc).__name__}, (time.perf_counter()-start)*1000, None))
