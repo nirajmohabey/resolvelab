@@ -1,5 +1,7 @@
 # Operations and local reproduction
 
+> **Production deployment paused.** Vercel still builds previews. Before re-enabling deployment, apply migration 0008 and its runtime grants, provision READINESS_SECRET and verify provider budgets and the authenticated readiness check. Once the checks pass, remove the `git.deploymentEnabled` rule for `main` in `vercel.json` in a reviewed release PR. The merge will resume automatic production builds. Manual deployments require the same checks.
+
 ## Current hosted deployment: v0.3.0
 
 The [live app](https://resolvelab-blush.vercel.app) runs on Vercel with Neon PostgreSQL and Neon Managed Better Auth. It uses production authentication, restricted database roles and an isolated evaluation database. The retailer and business data remain synthetic. [PRODUCTION.md](PRODUCTION.md) is the current deployment/configuration reference; [the v0.2.1 review](REVIEW-2026-11-23.md) and its local recording retain their original historical scope.
@@ -24,6 +26,16 @@ The native bootstrap creates only its project-owned `.runtime/postgres` cluster 
 ```
 
 In another terminal start `.\scripts\local.ps1 worker`. `/health/live` checks the process; `/health/ready` checks the database role, each active artifact hash/version/threshold, embedding encoder and published corpus. Database outages cause readiness failure without making liveness fail.
+
+### Hosted capacity controls
+
+Apply migration `0008_provider_capacity` and the runtime grants in `scripts/production_setup.py` before promotion. Keep the additive table and grants during rollback. No existing case data is changed. Configure the following controls in the deployment's secret store.
+
+- Use `/health/live` for public uptime checks. Hosted deep checks require HTTPS and an Authorization bearer credential matching a dedicated random `READINESS_SECRET` of at least 32 characters. Configure the monitor before promotion. A worker allows a single probe at a time and caches success for 15 seconds. Fresh probes share a limit of six per minute per source and twelve per minute overall.
+- Hosted intake admits up to five new cases per writer per rolling minute. Rolling 24-hour limits are 50 cases and 256 KiB per writer, 200 cases and 1 MiB per tenant, measured as UTF-8 message and order reference bytes. Creation stops at 2,000 retained cases per tenant or `CASE_DB_LIMIT_MIB` (350 MiB by default) across the database. Choose a threshold below the actual database allowance with room for traces, receipts and evaluations. Monitor database size with the hosting provider and alert before reaching the threshold. Existing case reads and retries with the original key remain available.
+- On a storage alert, pause intake, record operator, tenant, time range and counts in the maintenance log, and back up the database. Verify the restore in isolation before archival. Retain cases together with their traces, approvals, actions and operation-specific idempotency receipts. Never delete individual audit rows. Resume only after an approved archive or capacity increase leaves sufficient headroom. No automatic case deletion is enabled.
+- Offline generation and reference investigations need no budget configuration. For paid adapters, explicitly set positive integer `PROVIDER_DAILY_CENTS` and `PROVIDER_DAILY_TOKENS`, plus `OPENAI_TURN_CENTS` and `OPENAI_TURN_TOKENS` or the equivalent `SNOWFLAKE_` pair for each enabled provider. Choose worst-case reserves for the selected model and complete turn, including thread creation and tool work. The ledger charges that full estimate for 24 hours even on failure. It cannot read invoices or enforce provider-side prices. Set provider credit controls and billing alerts separately before enabling paid modes.
+- The shared pool allows 100 turns in 24 hours, 50 per tenant and 20 per actor. Tenant and actor cost/token allowances are half and one fifth of the pool, respectively, rounded up to at least one turn and always subject to the overall cap. Each provider admits two concurrent turns. A five-minute lease covers the hosted function deadline and blocks duplicate in-flight operations. Three failures in five minutes pause that adapter. Capacity denials do not advance the case version.
 
 ## Inspect and recover
 

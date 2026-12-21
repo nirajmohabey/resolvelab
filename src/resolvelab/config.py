@@ -76,6 +76,7 @@ def validate_configuration():
         raise RuntimeError("DATABASE_URL is required")
     for key, default, minimum, maximum in (("BODY_TIMEOUT_SECONDS", 5, .1, 30), ("LOGIN_REQUESTS_PER_MINUTE", 30, 1, 10000),
                                           ("IP_REQUESTS_PER_MINUTE", 1200, 1, 10000), ("ACTOR_REQUESTS_PER_MINUTE", 300, 1, 10000),
+                                          ("CASE_DB_LIMIT_MIB", 350, 1, 1048576),
                                           ("EVALUATION_JOBS_PER_HOUR", 5, 1, 100)):
         try:
             parsed = float(os.environ.get(key, default)) if key == "BODY_TIMEOUT_SECONDS" else int(os.environ.get(key, default))

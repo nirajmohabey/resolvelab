@@ -13,5 +13,6 @@ def grant_runtime(conn, role_name):
         conn.execute(sql.SQL("GRANT SELECT ON resolvelab.{} TO {}").format(sql.Identifier(table), role))
     for table in WRITE_TABLES:
         conn.execute(sql.SQL("GRANT INSERT, UPDATE ON resolvelab.{} TO {}").format(sql.Identifier(table), role))
-    for signature in ("resolve_external_identity(text,text)", "consume_rate_limit(text,integer,integer)"):
+    for signature in ("resolve_external_identity(text,text)", "consume_rate_limit(text,integer,integer)",
+                      "reserve_turn(uuid,text,text,integer,integer,integer,integer)", "finish_turn(uuid,boolean)"):
         conn.execute(sql.SQL("GRANT EXECUTE ON FUNCTION resolvelab." + signature + " TO {}").format(role))

@@ -1,10 +1,12 @@
 """Authenticated HTTP API and small operator interface."""
 from contextlib import asynccontextmanager
 import asyncio
+import hmac
 import json
 import logging
 import os
 import time
+from threading import Lock
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, Header, Query, Request
@@ -175,8 +177,36 @@ def preflight(path: str, request: Request):
     return Response(status_code=204, headers={"Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, Idempotency-Key, X-Request-ID", "Access-Control-Max-Age": "600"})
 
 
+_probe_lock = Lock()
+_probe_cache = None
+
+
 @app.get("/health/ready", tags=["health"])
-def ready():
+def ready(request: Request):
+    global _probe_cache
+    if environment() == "local":
+        return _deep_readiness()
+    secret = os.environ.get("READINESS_SECRET", "")
+    if len(secret) < 32 or request.url.scheme != "https" or not hmac.compare_digest(
+        request.headers.get("authorization", "").encode(), ("Bearer " + secret).encode()
+    ):
+        raise DomainError(401, "authentication_required", "A readiness credential is required.")
+    if not _probe_lock.acquire(blocking=False):
+        raise DomainError(503, "probe_busy", "A readiness check is already running.", True)
+    try:
+        if _probe_cache and _probe_cache[0] > time.monotonic():
+            return _probe_cache[1]
+        ip = request.client.host if request.client else "unknown"
+        consume_budget("readiness:ip:" + ip, 6)
+        consume_budget("readiness:global", 12)
+        result = _deep_readiness()
+        _probe_cache = (time.monotonic() + 15, result)
+        return result
+    finally:
+        _probe_lock.release()
+
+
+def _deep_readiness():
     stage = "database_role"
     try:
         with engine.connect() as conn:
