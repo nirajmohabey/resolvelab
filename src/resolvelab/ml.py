@@ -94,6 +94,12 @@ def apply_scope_guards(probabilities,messages,labels):
     return values,reasons
 
 
+LEGACY_NORMALIZATION = "ascii-lower-order-placeholder-v1"
+# Each published label names exactly one transform. A new transform needs a new label.
+_TRANSFORMS = {LEGACY_NORMALIZATION: normalize, "unicode-order-v2": normalize_v2, "semantic-scope-v1": routing_text_v4}
+_SCOPE_GUARDS = {None: None, "explicit-scope-v1": apply_scope_guards}
+
+
 def keyword_predict(text: str) -> str:
     value = normalize(text)
     if any(word in value for word in ("refund", "password", "address", "invoice", "payment", "return", "discount")):
@@ -127,12 +133,20 @@ class Router:
         self.bundle = _load(self.path, digest)
         self.version = self.bundle["version"]
         self.threshold = float(self.bundle["threshold"])
+        # Bundles written before the label existed use the legacy transform.
+        self.normalization = self.bundle.get("normalization_version", LEGACY_NORMALIZATION)
+        guard = self.bundle.get("scope_guard_version")
+        if self.normalization not in _TRANSFORMS:
+            raise RuntimeError(f"unknown routing normalization label: {self.normalization!r}")
+        if guard not in _SCOPE_GUARDS:
+            raise RuntimeError(f"unknown routing scope guard label: {guard!r}")
+        self.transform, self.scope_guard = _TRANSFORMS[self.normalization], _SCOPE_GUARDS[guard]
 
     def predict(self, text: str) -> dict:
-        if self.bundle.get("normalization_version") in {"unicode-order-v2","semantic-scope-v1"}:
+        if self.normalization != LEGACY_NORMALIZATION:
             return self._predict_v4(text)
         model = self.bundle["pipeline"]
-        probabilities = model.predict_proba([normalize(text)])[0]
+        probabilities = model.predict_proba([self.transform(text)])[0]
         if self.bundle.get("dense_classifier") is not None and self.bundle.get("blend_weight", 0) > 0:
             from resolvelab.retrieval import embed
             dense = self.bundle["dense_classifier"]
@@ -147,7 +161,7 @@ class Router:
 
     def _predict_v4(self, message: str) -> dict:
         from resolvelab.retrieval import embed_consistent
-        normalized=routing_text_v4(message) if self.bundle.get("normalization_version")=="semantic-scope-v1" else normalize_v2(message)
+        normalized=self.transform(message)
         bundle=self.bundle
         word_x=bundle["features"].transform([normalized])
         weight=float(bundle["blend_weight"])
@@ -169,13 +183,13 @@ class Router:
                 probabilities=(1-weight)*probabilities+weight*bundle["flat_dense"].predict_proba(vector)
         probabilities=calibrated_probabilities(probabilities,bundle.get("temperature",1.0))
         scope_reason=None
-        if bundle.get("scope_guard_version")=="explicit-scope-v1":
-            probabilities,reasons=apply_scope_guards(probabilities,[message],bundle["labels"]);scope_reason=reasons[0]
+        if self.scope_guard:
+            probabilities,reasons=self.scope_guard(probabilities,[message],bundle["labels"]);scope_reason=reasons[0]
         probabilities=probabilities[0]
         index=int(probabilities.argmax())
         return {"intent":str(bundle["labels"][index]),"score":float(probabilities[index]),"threshold":self.threshold,
                 "version":self.version,"scope_score":scope_score,"calibration_temperature":float(bundle.get("temperature",1.0)),
-                "feature_version":bundle["normalization_version"]+"/individual-onnx-v1",
+                "feature_version":self.normalization+"/individual-onnx-v1",
                 "scope_guard_reason":scope_reason,"score_source":"scope_rule" if scope_reason else "calibrated_model"}
 
 

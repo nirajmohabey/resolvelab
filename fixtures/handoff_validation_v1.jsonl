@@ -1,0 +1,80 @@
+{"id": "HV1-001", "split": "development", "expected_intent": "human_handoff", "slice": "direct", "message": "Is there a live adviser available to take my question?"}
+{"id": "HV1-002", "split": "development", "expected_intent": "human_handoff", "slice": "direct", "message": "Somebody from your customer team, please, not the bot."}
+{"id": "HV1-003", "split": "development", "expected_intent": "human_handoff", "slice": "direct", "message": "Put me through to a manager."}
+{"id": "HV1-004", "split": "development", "expected_intent": "human_handoff", "slice": "direct", "message": "I would like a staff member to look into this."}
+{"id": "HV1-005", "split": "development", "expected_intent": "human_handoff", "slice": "direct", "message": "Can I have a real rep now?"}
+{"id": "HV1-006", "split": "development", "expected_intent": "human_handoff", "slice": "direct", "message": "Escalate me to a supervisor, thanks."}
+{"id": "HV1-007", "split": "development", "expected_intent": "human_handoff", "slice": "order", "message": "Please have a person go over A-101 with me."}
+{"id": "HV1-008", "split": "development", "expected_intent": "human_handoff", "slice": "order", "message": "Ask one of your colleagues to help me cancel A-100."}
+{"id": "HV1-009", "split": "development", "expected_intent": "human_handoff", "slice": "order", "message": "I want a human to cancel this order for me."}
+{"id": "HV1-010", "split": "development", "expected_intent": "human_handoff", "slice": "order", "message": "Could an adviser check whether A-102 was sent out?"}
+{"id": "HV1-011", "split": "development", "expected_intent": "human_handoff", "slice": "mixed", "message": "I need a human for a return and a late parcel."}
+{"id": "HV1-012", "split": "development", "expected_intent": "human_handoff", "slice": "mixed", "message": "Would a live agent help with my password and my order?"}
+{"id": "HV1-013", "split": "development", "expected_intent": "human_handoff", "slice": "mixed", "message": "Get somebody on the team to sort out the refund and the invoice."}
+{"id": "HV1-014", "split": "development", "expected_intent": "human_handoff", "slice": "mixed", "message": "Please hand this over to a rep who knows about exchanges."}
+{"id": "HV1-015", "split": "development", "expected_intent": "human_handoff", "slice": "mixed", "message": "I'd like a real person to update the delivery address with me."}
+{"id": "HV1-016", "split": "development", "expected_intent": "human_handoff", "slice": "mixed", "message": "A person please, I have a payment problem and two orders."}
+{"id": "HV1-017", "split": "development", "expected_intent": "human_handoff", "slice": "other", "message": "Can an actual employee advise me on which size to buy?"}
+{"id": "HV1-018", "split": "development", "expected_intent": "human_handoff", "slice": "other", "message": "I want a person to hear my complaint."}
+{"id": "HV1-019", "split": "development", "expected_intent": "human_handoff", "slice": "other", "message": "Let me discuss the discount with a member of staff."}
+{"id": "HV1-020", "split": "development", "expected_intent": "human_handoff", "slice": "other", "message": "May I have a representative explain the warranty?"}
+{"id": "HV1-021", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "The delivery person was rude, I want a refund."}
+{"id": "HV1-022", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Add another person to my account."}
+{"id": "HV1-023", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "My agent placed the order, please send the invoice."}
+{"id": "HV1-024", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Refund me, I do not need a person for that."}
+{"id": "HV1-025", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Change the name of the contact person on my account."}
+{"id": "HV1-026", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Is there a staff discount code?"}
+{"id": "HV1-027", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Can I return a gift that someone gave me?"}
+{"id": "HV1-028", "split": "development", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "No need to connect me to anyone, just reset my password."}
+{"id": "HV1-029", "split": "development", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Where is A-101? I don't want to speak to anyone."}
+{"id": "HV1-030", "split": "development", "expected_intent": "track_order", "slice": "no_human_requested", "message": "The delivery agent never came, what is the status of A-102?"}
+{"id": "HV1-031", "split": "development", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Has A-100 been handed to the courier's representative yet?"}
+{"id": "HV1-032", "split": "development", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Track A-101, a person at my office is waiting for it."}
+{"id": "HV1-033", "split": "development", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Someone said A-102 shipped, is that right?"}
+{"id": "HV1-034", "split": "development", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Status of A-100 please, without transferring me to a human."}
+{"id": "HV1-035", "split": "development", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "Cancel A-100, no human needed."}
+{"id": "HV1-036", "split": "development", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "Someone else bought it already, so cancel A-100."}
+{"id": "HV1-037", "split": "development", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "Please cancel A-100 without passing me to an agent."}
+{"id": "HV1-038", "split": "development", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "The person I bought it for moved away, cancel A-100."}
+{"id": "HV1-039", "split": "development", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "Stop order A-100, I'd rather not talk to staff."}
+{"id": "HV1-040", "split": "development", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "My manager said no, so please cancel A-100."}
+{"id": "HV1-041", "split": "validation", "expected_intent": "human_handoff", "slice": "direct", "message": "Give me a human being to deal with, please."}
+{"id": "HV1-042", "split": "validation", "expected_intent": "human_handoff", "slice": "direct", "message": "Is anyone from support free to join?"}
+{"id": "HV1-043", "split": "validation", "expected_intent": "human_handoff", "slice": "direct", "message": "I'm after a live person here."}
+{"id": "HV1-044", "split": "validation", "expected_intent": "human_handoff", "slice": "direct", "message": "Forward this chat to one of your advisers."}
+{"id": "HV1-045", "split": "validation", "expected_intent": "human_handoff", "slice": "direct", "message": "Need a manager on this."}
+{"id": "HV1-046", "split": "validation", "expected_intent": "human_handoff", "slice": "direct", "message": "Could I be passed on to customer care staff?"}
+{"id": "HV1-047", "split": "validation", "expected_intent": "human_handoff", "slice": "order", "message": "I'd like an agent to look at A-101 alongside me."}
+{"id": "HV1-048", "split": "validation", "expected_intent": "human_handoff", "slice": "order", "message": "Have a human handle the cancellation of A-100."}
+{"id": "HV1-049", "split": "validation", "expected_intent": "human_handoff", "slice": "order", "message": "Can someone on your staff trace A-102 for me?"}
+{"id": "HV1-050", "split": "validation", "expected_intent": "human_handoff", "slice": "order", "message": "I want an adviser with me while I decide on cancelling A-100."}
+{"id": "HV1-051", "split": "validation", "expected_intent": "human_handoff", "slice": "mixed", "message": "I need a rep for an exchange plus a missing parcel."}
+{"id": "HV1-052", "split": "validation", "expected_intent": "human_handoff", "slice": "mixed", "message": "Let a human deal with my account and this order."}
+{"id": "HV1-053", "split": "validation", "expected_intent": "human_handoff", "slice": "mixed", "message": "Could a person help me return one item and track another?"}
+{"id": "HV1-054", "split": "validation", "expected_intent": "human_handoff", "slice": "mixed", "message": "Please assign an employee, it involves an invoice and a cancellation."}
+{"id": "HV1-055", "split": "validation", "expected_intent": "human_handoff", "slice": "mixed", "message": "I want somebody to walk me through my refund options."}
+{"id": "HV1-056", "split": "validation", "expected_intent": "human_handoff", "slice": "mixed", "message": "An adviser please: address change and late delivery."}
+{"id": "HV1-057", "split": "validation", "expected_intent": "human_handoff", "slice": "other", "message": "Would a real representative recommend a product for me?"}
+{"id": "HV1-058", "split": "validation", "expected_intent": "human_handoff", "slice": "other", "message": "I want to raise a grievance with a manager."}
+{"id": "HV1-059", "split": "validation", "expected_intent": "human_handoff", "slice": "other", "message": "Can a staff member tell me about store opening hours?"}
+{"id": "HV1-060", "split": "validation", "expected_intent": "human_handoff", "slice": "other", "message": "I need an employee to explain the loyalty scheme."}
+{"id": "HV1-061", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "The courier's agent damaged my parcel, please reimburse me."}
+{"id": "HV1-062", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Remove the second person from my account."}
+{"id": "HV1-063", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "A representative promised me a discount code, send it."}
+{"id": "HV1-064", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "I don't want a human, I want my invoice."}
+{"id": "HV1-065", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Update the billing person on my registration."}
+{"id": "HV1-066", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Do employees get cheaper shipping on a new order?"}
+{"id": "HV1-067", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Someone returned my parcel by mistake, exchange it."}
+{"id": "HV1-068", "split": "validation", "expected_intent": "out_of_scope", "slice": "no_human_requested", "message": "Reset my password without involving support staff."}
+{"id": "HV1-069", "split": "validation", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Locate A-101, I do not need an adviser."}
+{"id": "HV1-070", "split": "validation", "expected_intent": "track_order", "slice": "no_human_requested", "message": "A neighbour or some person may have taken it, does A-102 show delivered?"}
+{"id": "HV1-071", "split": "validation", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Where is A-100? The last agent could not say."}
+{"id": "HV1-072", "split": "validation", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Tell the status of A-101, my manager is asking."}
+{"id": "HV1-073", "split": "validation", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Did the delivery person already collect A-102?"}
+{"id": "HV1-074", "split": "validation", "expected_intent": "track_order", "slice": "no_human_requested", "message": "Tracking for A-100, no agent please."}
+{"id": "HV1-075", "split": "validation", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "Cancel A-100, I don't need to speak with a representative."}
+{"id": "HV1-076", "split": "validation", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "My staff ordered twice, cancel A-100."}
+{"id": "HV1-077", "split": "validation", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "A person in my family changed their mind, cancel A-100."}
+{"id": "HV1-078", "split": "validation", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "No agent, just cancel A-100."}
+{"id": "HV1-079", "split": "validation", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "Cancel A-100 before an employee packs it."}
+{"id": "HV1-080", "split": "validation", "expected_intent": "cancel_request", "slice": "no_human_requested", "message": "The human error was mine, please cancel A-100."}

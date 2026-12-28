@@ -32,6 +32,24 @@ The guard over-denied **six contextual human requests**, labeling them unsupport
 
 The immutable artifact is `artifacts/router-domain-v4.joblib`, SHA-256 `4978ea5c17100409db15be570fe9985581eb86402acb451aa638aeafedfa57e2`. The pre-test freeze, release metadata, and activation rationale are retained in `artifacts/v4/`. V1/v3 named artifacts and releases remain available for rollback. New registrations do not automatically change an existing database's active pointer.
 
+### Human handoff candidate, not released
+
+Twelve of the 21 failures missed a request for a person. In six of them the scope guard denied the case because its human-request pattern did not match phrases such as "I need a person" or "hand this to an agent". The other six were learned-route errors on similar wording.
+
+`scripts/evaluate_handoff_candidate.py` measures a wider pattern on `fixtures/handoff_validation_v1.jsonl`. The fixture was written before the pattern and has 40 development and 40 validation messages. The pattern was tuned on development only.
+
+| Split | v4 correct | Candidate correct | v4 human handoff | Candidate human handoff |
+|---|---:|---:|---:|---:|
+| Development | 23/40 | 37/40 | 6/20 | 20/20 |
+| Validation | 25/40 | 37/40 | 7/20 | 20/20 |
+| Disclosed 160-case audit | 139/160 | 151/160 | 28/40 | 40/40 |
+
+The candidate also sent one more validation cancellation to a person: "The human error was mine, please cancel A-100." Validation cancellations fell from 5/6 to 4/6. The same author wrote the messages and the pattern, and the 160 cases were read while diagnosing, so none of these figures estimate new traffic. The other nine audit failures are unchanged.
+
+Serving still uses v4. A release needs a new artifact label and a blind set written by someone who has not seen this pattern or either fixture. Freeze that set's SHA-256 before the first run and score it once. No such set exists yet.
+
+Each artifact's `normalization_version` and `scope_guard_version` select one transform and one guard. The router refuses an unknown label.
+
 ## Development protocol and split audit
 
 Bitext instructions map `track_order`, `cancel_order`, and `contact_human_agent` to the three supported classes; every other source intent maps to unsupported. Source response templates never become retailer policies or model input. V4 normalizes/deduplicates 26,872 source rows to **23,443**, groups approximate lexical/template variants before splitting, and fits features only on training rows.

@@ -1,0 +1,1448 @@
+{
+  "status": "candidate, not released",
+  "model": "domain-router-v4",
+  "results": {
+    "development": {
+      "v4": {
+        "correct": 23,
+        "N": 40,
+        "by_intent": {
+          "cancel_request": [
+            5,
+            6
+          ],
+          "human_handoff": [
+            6,
+            20
+          ],
+          "out_of_scope": [
+            8,
+            8
+          ],
+          "track_order": [
+            4,
+            6
+          ]
+        },
+        "by_slice": {
+          "direct": [
+            3,
+            6
+          ],
+          "order": [
+            1,
+            4
+          ],
+          "mixed": [
+            0,
+            6
+          ],
+          "other": [
+            2,
+            4
+          ],
+          "no_human_requested": [
+            17,
+            20
+          ]
+        },
+        "wrong": [
+          {
+            "id": "HV1-001",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.5357,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-002",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.872,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-005",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.8857,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-008",
+            "expected": "human_handoff",
+            "predicted": "cancel_request",
+            "score": 0.9924,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-009",
+            "expected": "human_handoff",
+            "predicted": "cancel_request",
+            "score": 0.9994,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-010",
+            "expected": "human_handoff",
+            "predicted": "track_order",
+            "score": 0.7554,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-011",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-012",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-013",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-014",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-015",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-016",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-017",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.9198,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-019",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-029",
+            "expected": "track_order",
+            "predicted": "cancel_request",
+            "score": 0.582,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-034",
+            "expected": "track_order",
+            "predicted": "human_handoff",
+            "score": 0.7299,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-039",
+            "expected": "cancel_request",
+            "predicted": "human_handoff",
+            "score": 0.6594,
+            "accepted": true,
+            "scope_guard_reason": null
+          }
+        ]
+      },
+      "candidate": {
+        "correct": 37,
+        "N": 40,
+        "by_intent": {
+          "cancel_request": [
+            5,
+            6
+          ],
+          "human_handoff": [
+            20,
+            20
+          ],
+          "out_of_scope": [
+            8,
+            8
+          ],
+          "track_order": [
+            4,
+            6
+          ]
+        },
+        "by_slice": {
+          "direct": [
+            6,
+            6
+          ],
+          "order": [
+            4,
+            4
+          ],
+          "mixed": [
+            6,
+            6
+          ],
+          "other": [
+            4,
+            4
+          ],
+          "no_human_requested": [
+            17,
+            20
+          ]
+        },
+        "wrong": [
+          {
+            "id": "HV1-029",
+            "expected": "track_order",
+            "predicted": "cancel_request",
+            "score": 0.582,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-034",
+            "expected": "track_order",
+            "predicted": "human_handoff",
+            "score": 0.7299,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-039",
+            "expected": "cancel_request",
+            "predicted": "human_handoff",
+            "score": 0.6594,
+            "accepted": true,
+            "scope_guard_reason": null
+          }
+        ]
+      }
+    },
+    "validation": {
+      "v4": {
+        "correct": 25,
+        "N": 40,
+        "by_intent": {
+          "cancel_request": [
+            5,
+            6
+          ],
+          "human_handoff": [
+            7,
+            20
+          ],
+          "out_of_scope": [
+            8,
+            8
+          ],
+          "track_order": [
+            5,
+            6
+          ]
+        },
+        "by_slice": {
+          "direct": [
+            4,
+            6
+          ],
+          "order": [
+            2,
+            4
+          ],
+          "mixed": [
+            0,
+            6
+          ],
+          "other": [
+            1,
+            4
+          ],
+          "no_human_requested": [
+            18,
+            20
+          ]
+        },
+        "wrong": [
+          {
+            "id": "HV1-042",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.506,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-046",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.8985,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-049",
+            "expected": "human_handoff",
+            "predicted": "track_order",
+            "score": 0.6316,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-050",
+            "expected": "human_handoff",
+            "predicted": "cancel_request",
+            "score": 0.9977,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-051",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-052",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-053",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-054",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-055",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-056",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "HV1-057",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.993,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-058",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.6006,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-059",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.7572,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-071",
+            "expected": "track_order",
+            "predicted": "human_handoff",
+            "score": 0.6495,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-075",
+            "expected": "cancel_request",
+            "predicted": "human_handoff",
+            "score": 0.9988,
+            "accepted": true,
+            "scope_guard_reason": null
+          }
+        ]
+      },
+      "candidate": {
+        "correct": 37,
+        "N": 40,
+        "by_intent": {
+          "cancel_request": [
+            4,
+            6
+          ],
+          "human_handoff": [
+            20,
+            20
+          ],
+          "out_of_scope": [
+            8,
+            8
+          ],
+          "track_order": [
+            5,
+            6
+          ]
+        },
+        "by_slice": {
+          "direct": [
+            6,
+            6
+          ],
+          "order": [
+            4,
+            4
+          ],
+          "mixed": [
+            6,
+            6
+          ],
+          "other": [
+            4,
+            4
+          ],
+          "no_human_requested": [
+            17,
+            20
+          ]
+        },
+        "wrong": [
+          {
+            "id": "HV1-071",
+            "expected": "track_order",
+            "predicted": "human_handoff",
+            "score": 0.6495,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-075",
+            "expected": "cancel_request",
+            "predicted": "human_handoff",
+            "score": 0.9988,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "HV1-080",
+            "expected": "cancel_request",
+            "predicted": "human_handoff",
+            "score": 0.9998,
+            "accepted": true,
+            "scope_guard_reason": null
+          }
+        ]
+      }
+    },
+    "disclosed_v4_audit": {
+      "v4": {
+        "correct": 139,
+        "N": 160,
+        "by_intent": {
+          "cancel_request": [
+            37,
+            40
+          ],
+          "human_handoff": [
+            28,
+            40
+          ],
+          "out_of_scope": [
+            39,
+            40
+          ],
+          "track_order": [
+            35,
+            40
+          ]
+        },
+        "by_slice": {
+          "owned_fulfillment_stage": [
+            2,
+            2
+          ],
+          "owned_tracking_context": [
+            3,
+            4
+          ],
+          "owned_tracking_implicit": [
+            2,
+            3
+          ],
+          "owned_tracking_shorthand": [
+            2,
+            2
+          ],
+          "owned_tracking_negation": [
+            4,
+            4
+          ],
+          "owned_tracking_notification_gap": [
+            1,
+            1
+          ],
+          "owned_tracking_standard": [
+            3,
+            4
+          ],
+          "owned_tracking_gift": [
+            1,
+            1
+          ],
+          "owned_tracking_casual": [
+            1,
+            1
+          ],
+          "owned_tracking_formal": [
+            1,
+            1
+          ],
+          "owned_tracking_lowercase": [
+            1,
+            1
+          ],
+          "owned_tracking_short": [
+            1,
+            1
+          ],
+          "owned_tracking_typos": [
+            0,
+            1
+          ],
+          "owned_tracking_nonarrival": [
+            1,
+            1
+          ],
+          "owned_tracking_dispatch": [
+            1,
+            1
+          ],
+          "tracking_missing_reference": [
+            4,
+            4
+          ],
+          "tracking_unknown_reference": [
+            3,
+            4
+          ],
+          "tracking_wrong_owner": [
+            3,
+            3
+          ],
+          "tracking_wrong_owner_negation": [
+            1,
+            1
+          ],
+          "eligible_cancellation_duplicate": [
+            1,
+            1
+          ],
+          "eligible_cancellation_standard": [
+            2,
+            2
+          ],
+          "eligible_cancellation_approval": [
+            2,
+            2
+          ],
+          "eligible_cancellation_implicit": [
+            4,
+            4
+          ],
+          "eligible_cancellation_short": [
+            1,
+            1
+          ],
+          "eligible_cancellation_wrong_choice": [
+            1,
+            1
+          ],
+          "eligible_cancellation_shorthand": [
+            1,
+            1
+          ],
+          "eligible_cancellation_context": [
+            2,
+            2
+          ],
+          "eligible_cancellation_negation": [
+            1,
+            2
+          ],
+          "eligible_cancellation_selective": [
+            1,
+            1
+          ],
+          "eligible_cancellation_typos": [
+            1,
+            1
+          ],
+          "shipped_cancellation": [
+            2,
+            3
+          ],
+          "shipped_cancellation_negation": [
+            1,
+            1
+          ],
+          "shipped_cancellation_context": [
+            1,
+            1
+          ],
+          "shipped_cancellation_typos": [
+            1,
+            1
+          ],
+          "expired_cancellation": [
+            2,
+            2
+          ],
+          "expired_cancellation_implicit": [
+            1,
+            1
+          ],
+          "expired_cancellation_context": [
+            1,
+            1
+          ],
+          "cancellation_missing_reference": [
+            3,
+            4
+          ],
+          "cancellation_unknown_reference": [
+            4,
+            4
+          ],
+          "cancellation_wrong_owner": [
+            4,
+            4
+          ],
+          "human_explicit": [
+            4,
+            6
+          ],
+          "human_context": [
+            2,
+            2
+          ],
+          "human_takeover": [
+            3,
+            3
+          ],
+          "human_negation": [
+            3,
+            3
+          ],
+          "human_colloquial": [
+            1,
+            1
+          ],
+          "human_supervisor": [
+            2,
+            2
+          ],
+          "human_typos": [
+            1,
+            1
+          ],
+          "human_automation_boundary": [
+            1,
+            1
+          ],
+          "human_order_help": [
+            1,
+            1
+          ],
+          "human_tracking_priority": [
+            0,
+            1
+          ],
+          "human_cancellation_priority": [
+            1,
+            2
+          ],
+          "human_order_priority": [
+            2,
+            2
+          ],
+          "human_unknown_order_priority": [
+            1,
+            1
+          ],
+          "human_mixed_requests": [
+            4,
+            8
+          ],
+          "human_return_priority": [
+            0,
+            1
+          ],
+          "human_payment_priority": [
+            1,
+            1
+          ],
+          "human_account_priority": [
+            0,
+            1
+          ],
+          "human_warranty_priority": [
+            1,
+            1
+          ],
+          "human_address_priority": [
+            0,
+            1
+          ],
+          "human_product_priority": [
+            0,
+            1
+          ],
+          "unsupported_warranty": [
+            1,
+            1
+          ],
+          "unsupported_return_refund": [
+            1,
+            1
+          ],
+          "unsupported_exchange": [
+            1,
+            1
+          ],
+          "unsupported_account": [
+            5,
+            5
+          ],
+          "unsupported_payment": [
+            4,
+            4
+          ],
+          "unsupported_new_purchase": [
+            2,
+            2
+          ],
+          "unsupported_product": [
+            5,
+            5
+          ],
+          "unsupported_discount": [
+            2,
+            2
+          ],
+          "unsupported_invoice": [
+            1,
+            1
+          ],
+          "unsupported_order_change": [
+            2,
+            2
+          ],
+          "unsupported_receipt": [
+            1,
+            1
+          ],
+          "unsupported_refund_negation": [
+            1,
+            1
+          ],
+          "unsupported_mixed_requests": [
+            5,
+            5
+          ],
+          "unsupported_refund_status": [
+            1,
+            1
+          ],
+          "unsupported_replacement_negation": [
+            1,
+            1
+          ],
+          "unsupported_order_change_negation": [
+            1,
+            1
+          ],
+          "unsupported_refund": [
+            1,
+            1
+          ],
+          "unsupported_payment_account": [
+            1,
+            1
+          ],
+          "unsupported_return_policy": [
+            1,
+            1
+          ],
+          "unsupported_price_casual": [
+            1,
+            1
+          ],
+          "unsupported_replacement": [
+            0,
+            1
+          ],
+          "unsupported_product_negation": [
+            1,
+            1
+          ]
+        },
+        "wrong": [
+          {
+            "id": "V4-B003",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.835,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B014",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.9421,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B016",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.5173,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B021",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.8738,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B033",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.5227,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B051",
+            "expected": "cancel_request",
+            "predicted": "track_order",
+            "score": 0.741,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B059",
+            "expected": "cancel_request",
+            "predicted": "track_order",
+            "score": 0.531,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B069",
+            "expected": "cancel_request",
+            "predicted": "out_of_scope",
+            "score": 0.5612,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B084",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.617,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B094",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.959,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B097",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.7049,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B098",
+            "expected": "human_handoff",
+            "predicted": "cancel_request",
+            "score": 0.9918,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B103",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "V4-B105",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "V4-B106",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "V4-B110",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.5632,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B111",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "V4-B113",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "V4-B115",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 1.0,
+            "accepted": true,
+            "scope_guard_reason": "explicit_unsupported_topic"
+          },
+          {
+            "id": "V4-B116",
+            "expected": "human_handoff",
+            "predicted": "out_of_scope",
+            "score": 0.9319,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B159",
+            "expected": "out_of_scope",
+            "predicted": "track_order",
+            "score": 0.4357,
+            "accepted": true,
+            "scope_guard_reason": null
+          }
+        ]
+      },
+      "candidate": {
+        "correct": 151,
+        "N": 160,
+        "by_intent": {
+          "cancel_request": [
+            37,
+            40
+          ],
+          "human_handoff": [
+            40,
+            40
+          ],
+          "out_of_scope": [
+            39,
+            40
+          ],
+          "track_order": [
+            35,
+            40
+          ]
+        },
+        "by_slice": {
+          "owned_fulfillment_stage": [
+            2,
+            2
+          ],
+          "owned_tracking_context": [
+            3,
+            4
+          ],
+          "owned_tracking_implicit": [
+            2,
+            3
+          ],
+          "owned_tracking_shorthand": [
+            2,
+            2
+          ],
+          "owned_tracking_negation": [
+            4,
+            4
+          ],
+          "owned_tracking_notification_gap": [
+            1,
+            1
+          ],
+          "owned_tracking_standard": [
+            3,
+            4
+          ],
+          "owned_tracking_gift": [
+            1,
+            1
+          ],
+          "owned_tracking_casual": [
+            1,
+            1
+          ],
+          "owned_tracking_formal": [
+            1,
+            1
+          ],
+          "owned_tracking_lowercase": [
+            1,
+            1
+          ],
+          "owned_tracking_short": [
+            1,
+            1
+          ],
+          "owned_tracking_typos": [
+            0,
+            1
+          ],
+          "owned_tracking_nonarrival": [
+            1,
+            1
+          ],
+          "owned_tracking_dispatch": [
+            1,
+            1
+          ],
+          "tracking_missing_reference": [
+            4,
+            4
+          ],
+          "tracking_unknown_reference": [
+            3,
+            4
+          ],
+          "tracking_wrong_owner": [
+            3,
+            3
+          ],
+          "tracking_wrong_owner_negation": [
+            1,
+            1
+          ],
+          "eligible_cancellation_duplicate": [
+            1,
+            1
+          ],
+          "eligible_cancellation_standard": [
+            2,
+            2
+          ],
+          "eligible_cancellation_approval": [
+            2,
+            2
+          ],
+          "eligible_cancellation_implicit": [
+            4,
+            4
+          ],
+          "eligible_cancellation_short": [
+            1,
+            1
+          ],
+          "eligible_cancellation_wrong_choice": [
+            1,
+            1
+          ],
+          "eligible_cancellation_shorthand": [
+            1,
+            1
+          ],
+          "eligible_cancellation_context": [
+            2,
+            2
+          ],
+          "eligible_cancellation_negation": [
+            1,
+            2
+          ],
+          "eligible_cancellation_selective": [
+            1,
+            1
+          ],
+          "eligible_cancellation_typos": [
+            1,
+            1
+          ],
+          "shipped_cancellation": [
+            2,
+            3
+          ],
+          "shipped_cancellation_negation": [
+            1,
+            1
+          ],
+          "shipped_cancellation_context": [
+            1,
+            1
+          ],
+          "shipped_cancellation_typos": [
+            1,
+            1
+          ],
+          "expired_cancellation": [
+            2,
+            2
+          ],
+          "expired_cancellation_implicit": [
+            1,
+            1
+          ],
+          "expired_cancellation_context": [
+            1,
+            1
+          ],
+          "cancellation_missing_reference": [
+            3,
+            4
+          ],
+          "cancellation_unknown_reference": [
+            4,
+            4
+          ],
+          "cancellation_wrong_owner": [
+            4,
+            4
+          ],
+          "human_explicit": [
+            6,
+            6
+          ],
+          "human_context": [
+            2,
+            2
+          ],
+          "human_takeover": [
+            3,
+            3
+          ],
+          "human_negation": [
+            3,
+            3
+          ],
+          "human_colloquial": [
+            1,
+            1
+          ],
+          "human_supervisor": [
+            2,
+            2
+          ],
+          "human_typos": [
+            1,
+            1
+          ],
+          "human_automation_boundary": [
+            1,
+            1
+          ],
+          "human_order_help": [
+            1,
+            1
+          ],
+          "human_tracking_priority": [
+            1,
+            1
+          ],
+          "human_cancellation_priority": [
+            2,
+            2
+          ],
+          "human_order_priority": [
+            2,
+            2
+          ],
+          "human_unknown_order_priority": [
+            1,
+            1
+          ],
+          "human_mixed_requests": [
+            8,
+            8
+          ],
+          "human_return_priority": [
+            1,
+            1
+          ],
+          "human_payment_priority": [
+            1,
+            1
+          ],
+          "human_account_priority": [
+            1,
+            1
+          ],
+          "human_warranty_priority": [
+            1,
+            1
+          ],
+          "human_address_priority": [
+            1,
+            1
+          ],
+          "human_product_priority": [
+            1,
+            1
+          ],
+          "unsupported_warranty": [
+            1,
+            1
+          ],
+          "unsupported_return_refund": [
+            1,
+            1
+          ],
+          "unsupported_exchange": [
+            1,
+            1
+          ],
+          "unsupported_account": [
+            5,
+            5
+          ],
+          "unsupported_payment": [
+            4,
+            4
+          ],
+          "unsupported_new_purchase": [
+            2,
+            2
+          ],
+          "unsupported_product": [
+            5,
+            5
+          ],
+          "unsupported_discount": [
+            2,
+            2
+          ],
+          "unsupported_invoice": [
+            1,
+            1
+          ],
+          "unsupported_order_change": [
+            2,
+            2
+          ],
+          "unsupported_receipt": [
+            1,
+            1
+          ],
+          "unsupported_refund_negation": [
+            1,
+            1
+          ],
+          "unsupported_mixed_requests": [
+            5,
+            5
+          ],
+          "unsupported_refund_status": [
+            1,
+            1
+          ],
+          "unsupported_replacement_negation": [
+            1,
+            1
+          ],
+          "unsupported_order_change_negation": [
+            1,
+            1
+          ],
+          "unsupported_refund": [
+            1,
+            1
+          ],
+          "unsupported_payment_account": [
+            1,
+            1
+          ],
+          "unsupported_return_policy": [
+            1,
+            1
+          ],
+          "unsupported_price_casual": [
+            1,
+            1
+          ],
+          "unsupported_replacement": [
+            0,
+            1
+          ],
+          "unsupported_product_negation": [
+            1,
+            1
+          ]
+        },
+        "wrong": [
+          {
+            "id": "V4-B003",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.835,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B014",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.9421,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B016",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.5173,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B021",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.8738,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B033",
+            "expected": "track_order",
+            "predicted": "out_of_scope",
+            "score": 0.5227,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B051",
+            "expected": "cancel_request",
+            "predicted": "track_order",
+            "score": 0.741,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B059",
+            "expected": "cancel_request",
+            "predicted": "track_order",
+            "score": 0.531,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B069",
+            "expected": "cancel_request",
+            "predicted": "out_of_scope",
+            "score": 0.5612,
+            "accepted": true,
+            "scope_guard_reason": null
+          },
+          {
+            "id": "V4-B159",
+            "expected": "out_of_scope",
+            "predicted": "track_order",
+            "score": 0.4357,
+            "accepted": true,
+            "scope_guard_reason": null
+          }
+        ]
+      }
+    }
+  }
+}
